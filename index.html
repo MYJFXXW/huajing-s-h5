@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E17">
+<title>华境S｜大六座智能旗舰 SUV</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+  :root{
+    --ink:#0A0E17;          /* 主色 70%：深墨夜空 */
+    --ink-2:#121A28;
+    --paper:#F3EFE8;        /* 辅色 20%：暖白 */
+    --muted:rgba(243,239,232,.58);
+    --line:rgba(243,239,232,.14);
+    --gold:#C9A46A;         /* 点缀 10%：暖金 */
+    --gold-soft:#E7D3AE;
+    --radius:18px;
+    --pad:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--ink);color:var(--paper);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+  /* ================= 纵向翻页容器 ================= */
+  #deck{
+    height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;
+    scroll-snap-type:y mandatory;scroll-behavior:smooth;
+    scrollbar-width:none;
+  }
+  #deck::-webkit-scrollbar{display:none}
+  .screen{
+    position:relative;min-height:100vh;min-height:100dvh;
+    scroll-snap-align:start;scroll-snap-stop:always;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:calc(28px + env(safe-area-inset-top)) var(--pad) calc(34px + env(safe-area-inset-bottom));
+    overflow:hidden;
+  }
+  .wrap{width:100%;max-width:520px;margin:0 auto;position:relative;z-index:2}
+
+  /* 进入视口的浮入动画 */
+  .up{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .in .up{opacity:1;transform:none}
+  .in .up.d1{transition-delay:.08s}
+  .in .up.d2{transition-delay:.16s}
+  .in .up.d3{transition-delay:.24s}
+  @media (prefers-reduced-motion:reduce){
+    .up{opacity:1!important;transform:none!important;transition:none!important}
+    #deck{scroll-behavior:auto}
+  }
+
+  /* ================= 通用文字层级 ================= */
+  .eyebrow{font-size:12px;letter-spacing:.18em;color:var(--gold);font-weight:500;margin-bottom:14px}
+  h2{font-size:clamp(26px,7.4vw,34px);line-height:1.24;font-weight:900;letter-spacing:-.01em;margin:0 0 10px}
+  .sub{font-size:15px;line-height:1.7;color:var(--muted);margin:0 0 22px}
+  .hint{font-size:12px;color:rgba(243,239,232,.45);letter-spacing:.06em}
+
+  /* 宽屏时收成手机竖屏比例的一栏，避免画面被拉散 */
+  @media (min-width:640px){
+    html,body{background:#05080F}
+    #deck{max-width:430px;margin:0 auto;box-shadow:0 0 70px rgba(0,0,0,.7)}
+    .pager{right:auto;left:50%;transform:translate(234px,-50%)}
+  }
+
+  /* ================= 01 首屏 ================= */
+  .hero{justify-content:flex-start;padding-bottom:0;background:
+    radial-gradient(120% 70% at 50% 0%, #1B2941 0%, #0A0E17 62%)}
+  .hero .kicker{font-size:12px;letter-spacing:.22em;color:var(--gold-soft);margin-bottom:18px}
+  .hero h1{font-size:clamp(62px,19vw,88px);line-height:1;font-weight:900;letter-spacing:.04em;margin:0}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero .lede{margin:14px 0 0;font-size:16px;color:var(--muted);letter-spacing:.04em}
+  .hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+  .tag{font-size:12px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--paper)}
+  .tag.gold{border-color:rgba(201,164,106,.5);color:var(--gold-soft)}
+  .hero-photo{position:absolute;left:0;right:0;bottom:0;z-index:1;height:auto;aspect-ratio:16/11;max-height:60%}
+  .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 56%}
+  .hero-photo::after{content:"";position:absolute;inset:0;background:
+    linear-gradient(180deg,#0A0E17 0%,rgba(10,14,23,.72) 16%,rgba(10,14,23,.06) 46%,rgba(10,14,23,.55) 100%)}
+  .scroll-hint{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:42px;
+    font-size:12px;color:rgba(243,239,232,.62);letter-spacing:.14em;position:relative;z-index:3}
+  .arrow{width:16px;height:16px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);
+    transform:rotate(45deg);animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.5}50%{transform:rotate(45deg) translate(4px,4px);opacity:1}}
+
+  /* ================= 02 外观配色 ================= */
+  .stage{position:relative;border-radius:var(--radius);overflow:hidden;background:#0D1420;border:1px solid var(--line)}
+  .stage img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:opacity .35s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+  .stage .label{position:absolute;left:14px;bottom:12px;font-size:13px;letter-spacing:.08em;
+    padding:6px 12px;border-radius:999px;background:rgba(10,14,23,.7);backdrop-filter:blur(8px);color:var(--gold-soft)}
+  .swatches{display:flex;gap:10px;margin-top:16px}
+  .sw{flex:1;padding:12px 8px 10px;border-radius:14px;border:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;gap:8px;transition:border-color .2s,transform .12s,background .2s}
+  .sw:active{transform:scale(.96)}
+  .sw .chip{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+  .sw span{font-size:12px;color:var(--muted)}
+  .sw.on{border-color:rgba(201,164,106,.75);background:rgba(201,164,106,.08)}
+  .sw.on span{color:var(--paper)}
+  .specs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px;
+    border-top:1px solid var(--line);padding-top:16px}
+  .specs div{text-align:center}
+  .specs b{display:block;font-size:19px;font-weight:700;color:var(--gold-soft);letter-spacing:.02em}
+  .specs i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+
+  /* ================= 03 座舱横滑图集 ================= */
+  .gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding-bottom:8px;scrollbar-width:none;margin:0 calc(var(--pad) * -1);padding-left:var(--pad);padding-right:var(--pad)}
+  .gal::-webkit-scrollbar{display:none}
+  .gal figure{flex:0 0 84%;margin:0;scroll-snap-align:center;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .gal img{width:100%;aspect-ratio:16/10;object-fit:cover}
+  .gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 12px;font-size:12.5px;letter-spacing:.04em;
+    background:linear-gradient(180deg,rgba(10,14,23,0),rgba(10,14,23,.82));color:var(--paper)}
+  .dots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(243,239,232,.24);transition:all .25s}
+  .dots i.on{width:18px;border-radius:3px;background:var(--gold)}
+  .feats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .feats div{border:1px solid var(--line);border-radius:12px;padding:12px 12px 11px}
+  .feats b{font-size:14px;display:block;margin-bottom:4px}
+  .feats p{margin:0;font-size:12px;line-height:1.6;color:var(--muted)}
+
+  /* ================= 04 测评 ================= */
+  .quiz-card{border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px 18px;background:rgba(255,255,255,.02)}
+  .qbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .qbar .track{flex:1;height:3px;background:rgba(243,239,232,.14);border-radius:2px;overflow:hidden}
+  .qbar .fill{height:100%;width:0;background:var(--gold);transition:width .35s ease}
+  .qbar em{font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .qtitle{font-size:19px;line-height:1.5;font-weight:700;margin:0 0 16px;min-height:56px}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.5;
+    transition:border-color .2s,background .2s,transform .12s}
+  .opt:active{transform:scale(.985)}
+  .opt.pick{border-color:rgba(201,164,106,.8);background:rgba(201,164,106,.1)}
+  .result{display:none}
+  .result b{display:block;font-size:26px;line-height:1.3;font-weight:900;margin-bottom:8px}
+  .result b em{font-style:normal;color:var(--gold)}
+  .result p{font-size:14px;line-height:1.75;color:var(--muted);margin:0 0 14px}
+  .result .tag{margin:0 6px 6px 0;display:inline-block}
+
+  /* 按钮 */
+  .btn{display:block;width:100%;padding:15px;border-radius:999px;font-size:15px;font-weight:700;letter-spacing:.06em;
+    background:linear-gradient(180deg,#D8B37A,#C29A5F);color:#241A0B;transition:transform .12s,filter .2s}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:none;border:1px solid rgba(201,164,106,.55);color:var(--gold-soft)}
+  .btn[disabled]{opacity:.42;filter:grayscale(.3)}
+  .btn-row{display:flex;gap:10px;margin-top:16px}
+
+  /* ================= 05 助力 ================= */
+  .slots{display:flex;gap:10px;margin:4px 0 18px}
+  .slot{flex:1;height:74px;border:1px dashed rgba(243,239,232,.28);border-radius:14px;display:grid;place-items:center;
+    font-size:12px;color:rgba(243,239,232,.4);transition:all .35s}
+  .slot.on{border-style:solid;border-color:rgba(201,164,106,.85);background:rgba(201,164,106,.12);color:var(--gold-soft)}
+  .slot.on span{font-size:20px;font-weight:700}
+  .prize-box{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(255,255,255,.02)}
+  .prize-box .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .prize-box .val{font-size:20px;font-weight:700;color:var(--gold-soft)}
+  .ticket{margin-top:14px;border-radius:14px;padding:14px 16px;background:rgba(201,164,106,.12);border:1px solid rgba(201,164,106,.4)}
+  .ticket b{font-size:15px}
+  .ticket p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+
+  /* ================= 06 表单 ================= */
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:12px;color:var(--muted);letter-spacing:.06em;margin-bottom:7px}
+  .field input,.field select{width:100%;padding:14px 14px;font-size:15px;color:var(--paper);
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;outline:none;
+    transition:border-color .2s,background .2s;appearance:none}
+  .field input:focus,.field select:focus{border-color:rgba(201,164,106,.7);background:rgba(201,164,106,.06)}
+  .field input::placeholder{color:rgba(243,239,232,.32)}
+  .field select option{background:#121A28;color:var(--paper)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .chips button{font-size:12.5px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .chips button.on{border-color:rgba(201,164,106,.8);color:var(--gold-soft);background:rgba(201,164,106,.1)}
+  .legal{font-size:11.5px;line-height:1.7;color:rgba(243,239,232,.4);margin-top:12px}
+  .done{display:none;text-align:center;padding:26px 18px;border:1px solid rgba(201,164,106,.45);border-radius:var(--radius);
+    background:rgba(201,164,106,.08)}
+  .done b{font-size:22px;display:block;margin-bottom:8px}
+  .done p{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
+
+  /* ================= 07 收尾 ================= */
+  .outro{text-align:center;justify-content:center;
+    background:radial-gradient(90% 60% at 50% 100%, #1A2438 0%, #0A0E17 60%)}
+  .outro .big{font-size:clamp(28px,8.6vw,38px);font-weight:900;line-height:1.4;letter-spacing:.04em;margin:0 0 18px}
+  .outro .brand{font-size:13px;letter-spacing:.28em;color:var(--gold);margin-bottom:6px}
+  .outro .small{font-size:11.5px;line-height:1.9;color:rgba(243,239,232,.42);margin-top:26px}
+
+  /* ================= 覆盖层 / 提示 ================= */
+  .overlay{position:fixed;inset:0;z-index:40;background:rgba(4,7,13,.82);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;padding:22px}
+  .overlay.on{display:flex}
+  .poster{width:100%;max-width:340px;border-radius:22px;padding:26px 22px;text-align:center;
+    background:linear-gradient(160deg,#17202F,#0B1019);border:1px solid rgba(201,164,106,.4)}
+  .poster .top{font-size:11px;letter-spacing:.24em;color:var(--gold);margin-bottom:16px}
+  .poster b{display:block;font-size:24px;line-height:1.35;font-weight:900;margin-bottom:10px}
+  .poster .desc{font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 16px}
+  .poster .p-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:20px}
+  .poster .slogan{font-size:15px;letter-spacing:.1em;color:var(--gold-soft);margin-bottom:6px}
+  .poster .brandline{font-size:11px;letter-spacing:.2em;color:rgba(243,239,232,.5)}
+  .poster .close{margin-top:18px;font-size:12px;color:rgba(243,239,232,.55);text-decoration:underline}
+
+  .toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,14px);z-index:60;
+    background:rgba(243,239,232,.94);color:#12161F;font-size:13px;padding:10px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:all .3s ease;max-width:80vw;text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* 右侧页码点 */
+  .pager{position:fixed;right:9px;top:50%;transform:translateY(-50%);z-index:30;
+    display:flex;flex-direction:column;gap:9px}
+  .pager button{width:5px;height:5px;border-radius:50%;background:rgba(243,239,232,.24);transition:all .25s}
+  .pager button.on{height:16px;border-radius:3px;background:var(--gold)}
+
+  /* 埋点面板 */
+  .panel{position:fixed;inset:auto 0 0 0;z-index:50;max-height:70vh;overflow:auto;
+    background:#0E1523;border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+    display:none}
+  .panel.on{display:block}
+  .panel h3{margin:0 0 4px;font-size:15px}
+  .panel .note{font-size:11.5px;color:var(--muted);margin:0 0 14px;line-height:1.6}
+  .panel table{width:100%;border-collapse:collapse;font-size:12px}
+  .panel td{padding:7px 0;border-bottom:1px solid rgba(243,239,232,.08);color:var(--muted)}
+  .panel td:last-child{text-align:right;color:var(--paper)}
+  .panel .close{position:absolute;right:16px;top:16px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- ========== 视图 1：首屏（黄金三秒：品牌 + 定位 + 价格） ========== -->
+  <section class="screen hero" data-name="首屏" data-idx="1">
+    <div class="hero-photo">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EBs8bjRTzopM5LxIthlcjMJunAG" alt="华境S 车身外观">
+    </div>
+    <div class="wrap">
+      <div class="kicker up">上汽通用五菱 × 华为乾崑</div>
+      <h1 class="up d1">华境<em>S</em></h1>
+      <p class="lede up d2">大六座智能旗舰 SUV　·　14.98 万起</p>
+      <div class="hero-tags up d2">
+        <span class="tag gold">全系乾崑智驾</span>
+        <span class="tag">鸿蒙座舱</span>
+        <span class="tag">5235mm 车长</span>
+      </div>
+      <div class="scroll-hint up d3">上滑看车<div class="arrow"></div></div>
+    </div>
+  </section>
+
+  <!-- ========== 视图 2：外观与配色（点击切换车身配色） ========== -->
+  <section class="screen" data-name="外观配色" data-idx="2">
+    <div class="wrap">
+      <div class="eyebrow up">01　外观</div>
+      <h2 class="up d1">三色车漆，一眼心动</h2>
+      <p class="sub up d1">5 米 2 的车身，3105mm 轴距，家庭旗舰该有的体量。</p>
+
+      <div class="stage up d2">
+        <img id="carImg" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EBs8bjRTzopM5LxIthlcjMJunAG" alt="琥珀蓝 华境S">
+        <div class="label" id="carLabel">琥珀蓝</div>
+      </div>
+
+      <!-- 三色车图提前加载，切换时无等待 -->
+      <div style="display:none">
+        <img id="colorBlue" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EBs8bjRTzopM5LxIthlcjMJunAG" alt="琥珀蓝 华境S">
+        <img id="colorBlack" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FpowbEEUFoQh2RxbHxZc3XFqnyh" alt="墨玉黑 华境S">
+        <img id="colorWhite" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M4uWbz62poMKrNxTBm9cUyT9nKf" alt="羊脂白 华境S">
+      </div>
+
+      <div class="swatches up d2" id="swatches">
+        <button class="sw on" data-color="琥珀蓝" data-key="colorBlue">
+          <i class="chip" style="background:#1B3358"></i><span>琥珀蓝</span>
+        </button>
+        <button class="sw" data-color="墨玉黑" data-key="colorBlack">
+          <i class="chip" style="background:#1A1E24"></i><span>墨玉黑</span>
+        </button>
+        <button class="sw" data-color="羊脂白" data-key="colorWhite">
+          <i class="chip" style="background:#EDEAE3"></i><span>羊脂白</span>
+        </button>
+      </div>
+      <p class="hint up d3" style="margin-top:12px;text-align:center">点击色块，切换车身配色</p>
+
+      <div class="specs up d3">
+        <div><b>5235</b><i>车长 mm</i></div>
+        <div><b>1999</b><i>车宽 mm</i></div>
+        <div><b>3105</b><i>轴距 mm</i></div>
+        <div><b>6</b><i>座布局</i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图 3：智能座舱（左右滑动查看内饰） ========== -->
+  <section class="screen" data-name="智能座舱" data-idx="3">
+    <div class="wrap">
+      <div class="eyebrow up">02　座舱</div>
+      <h2 class="up d1">把一家人的舒适，<br>装进车里</h2>
+      <p class="sub up d1">环抱式座舱、二排独立座椅、吸顶屏，长途出行每个人都有自己的位置。</p>
+    </div>
+
+    <div class="gal up d2" id="gal">
+      <figure>
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CDnKbCryEofAERxw34Sc1jZbnfh" alt="前排科技座舱">
+        <figcaption>前排　·　15.6 英寸中控屏，鸿蒙座舱顺手好用</figcaption>
+      </figure>
+      <figure>
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OPjMb8ZRPoeYJxxHVhiclN23nze" alt="二排独立座椅">
+        <figcaption>二排　·　独立航空座椅，带小桌板与吸顶屏</figcaption>
+      </figure>
+      <figure>
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SxOsbC4hHoqMVQxgrtQcL2eKnEg" alt="三排与后备厢空间">
+        <figcaption>三排　·　满座仍有 423L 下沉后备厢</figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="dots" id="galDots"><i class="on"></i><i></i><i></i></div>
+      <p class="hint" style="text-align:center;margin-top:10px">左右滑动查看内饰</p>
+      <div class="feats up d3">
+        <div><b>鸿蒙座舱</b><p>手机应用上车即用，导航音乐无缝流转</p></div>
+        <div><b>乾崑智驾</b><p>高速领航、全场景泊车，通勤更省心</p></div>
+        <div><b>静谧车厢</b><p>46 处声学包 + 隔音玻璃，长途更安睡</p></div>
+        <div><b>真三排</b><p>六人满座不将就，行李照样装得下</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图 4：互动测评（测评类裂变入口） ========== -->
+  <section class="screen" data-name="互动测评" data-idx="4">
+    <div class="wrap">
+      <div class="eyebrow up">03　互动测评</div>
+      <h2 class="up d1">三题测出，你家<br>适合哪一款</h2>
+      <p class="sub up d1">不用留电话，点三下就出结果。</p>
+
+      <div class="quiz-card up d2">
+        <div class="qbar"><em id="qProg">1 / 3</em><div class="track"><div class="fill" id="qFill"></div></div></div>
+        <p class="qtitle" id="qTitle">你家常年出门，一般几口人？</p>
+        <div class="opts" id="qOpts"></div>
+      </div>
+
+      <div class="result up d3" id="qResult">
+        <b id="rName">华境S <em>六座</em></b>
+        <p id="rWhy"></p>
+        <div id="rTags" style="margin-bottom:18px"></div>
+        <button class="btn" id="btnPoster">生成我的选车卡</button>
+        <div class="btn-row">
+          <button class="btn ghost" id="btnRetry">重新测一次</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图 5：裂变助力与福利 ========== -->
+  <section class="screen" data-name="好友助力" data-idx="5">
+    <div class="wrap">
+      <div class="eyebrow up">04　好友助力</div>
+      <h2 class="up d1">3 位好友助力，<br>解锁试驾礼包</h2>
+      <p class="sub up d1">把页面发给家人朋友，他们点一下就算助力，不用填资料。</p>
+
+      <div class="slots up d2" id="slots">
+        <div class="slot"><span>+1</span></div>
+        <div class="slot"><span>+1</span></div>
+        <div class="slot"><span>+1</span></div>
+      </div>
+
+      <button class="btn up d2" id="btnHelp">邀请好友助力</button>
+
+      <div class="prize-box up d3">
+        <div class="row">
+          <div>
+            <div style="font-size:12px;color:var(--muted);letter-spacing:.06em">助力解锁后</div>
+            <div class="val" id="prizeVal">待解锁</div>
+          </div>
+          <button class="btn ghost" id="btnDraw" style="width:auto;padding:11px 18px;font-size:13px" disabled>开奖</button>
+        </div>
+        <div class="ticket" id="ticket" style="display:none">
+          <b>试驾礼包已解锁</b>
+          <p>购车抵扣券 2000 元 + 免费上门试驾一次，有效期至本月 31 日。</p>
+        </div>
+      </div>
+
+      <button class="btn ghost up d3" id="btnCopy" style="margin-top:14px">复制分享文案</button>
+      <p class="hint" style="margin-top:12px;line-height:1.7">教学演示版：助力与开奖均为模拟，真实活动以官方小程序为准。</p>
+    </div>
+  </section>
+
+  <!-- ========== 视图 6：预约试驾（留资表单） ========== -->
+  <section class="screen" data-name="预约试驾" data-idx="6">
+    <div class="wrap">
+      <div class="eyebrow up">05　预约试驾</div>
+      <h2 class="up d1">留个电话，顾问<br>24 小时内联系你</h2>
+      <p class="sub up d1">到店有专人讲解，全程不加价、不推销配件。</p>
+
+      <form class="up d2" id="form" novalidate>
+        <div class="field">
+          <label for="fName">称呼</label>
+          <input id="fName" type="text" placeholder="怎么称呼你" maxlength="12">
+        </div>
+        <div class="field">
+          <label for="fPhone">手机号</label>
+          <input id="fPhone" type="tel" inputmode="numeric" placeholder="11 位手机号" maxlength="11">
+        </div>
+        <div class="field">
+          <label for="fCity">意向城市</label>
+          <select id="fCity">
+            <option value="">请选择</option>
+            <option>北京</option><option>上海</option><option>广州</option><option>深圳</option>
+            <option>成都</option><option>杭州</option><option>武汉</option><option>西安</option>
+            <option>南宁</option><option>柳州</option><option>桂林</option><option>其他城市</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>更看重哪一点（可跳过）</label>
+          <div class="chips" id="focusChips">
+            <button type="button" data-v="智能驾驶">智能驾驶</button>
+            <button type="button" data-v="空间舒适">空间舒适</button>
+            <button type="button" data-v="价格实在">价格实在</button>
+          </div>
+        </div>
+        <button class="btn" type="submit" style="margin-top:6px">提交预约</button>
+        <p class="legal">仅收集称呼、手机号与意向城市，用于本次试驾联系；不会用于其他用途，可随时要求删除。</p>
+      </form>
+
+      <div class="done" id="formDone">
+        <b>预约已提交</b>
+        <p>顾问会在 24 小时内与你联系。<br>如需改约，回复短信即可。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图 7：品牌收尾 ========== -->
+  <section class="screen outro" data-name="品牌收尾" data-idx="7">
+    <div class="wrap">
+      <div class="brand up">华境 · 上汽通用五菱</div>
+      <p class="big up d1">此心安处<br>是吾家</p>
+      <p class="sub up d2" style="color:rgba(243,239,232,.55)">华境 S　大六座智能旗舰 SUV</p>
+      <button class="btn ghost up d2" id="btnTop">再看一遍</button>
+      <p class="small up d3">
+        车型配置与价格以官方公布为准，本页面为课程实训演示作品。<br>
+        素材来源：官方发布图与公开实拍图，仅作教学展示。
+      </p>
+      <p style="margin-top:16px"><button id="btnPanel" style="font-size:11px;color:rgba(243,239,232,.35);text-decoration:underline">查看页面埋点数据</button></p>
+    </div>
+  </section>
+
+</div>
+
+<!-- 右侧页码 -->
+<div class="pager" id="pager"></div>
+
+<!-- 分享卡覆盖层 -->
+<div class="overlay" id="overlay">
+  <div class="poster">
+    <div class="top">我的选车结果</div>
+    <b id="pName">华境S 六座</b>
+    <p class="desc" id="pDesc"></p>
+    <div class="p-tags" id="pTags"></div>
+    <div class="slogan">此心安处是吾家</div>
+    <div class="brandline">华境 S · 上汽通用五菱</div>
+    <div class="close" id="pClose">关闭 · 截图分享给家人</div>
+  </div>
+</div>
+
+<!-- 埋点面板 -->
+<div class="panel" id="panel">
+  <button class="close" id="panelClose">收起</button>
+  <h3>页面埋点数据</h3>
+  <p class="note">本页内置轻量埋点：分页曝光、平均停留、按钮点击、表单提交率、分享次数。</p>
+  <table id="statsTable"></table>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   埋点：一个极简统计对象，真实项目里替换为上报接口
+   ========================================================= */
+const stats = {
+  pv: 0,                     // 当前会话曝光页数
+  screenPV: {},              // 每屏曝光次数
+  screenTime: {},            // 每屏累计停留（毫秒）
+  clicks: 0,                 // 有效点击
+  formStart: 0,              // 表单曝光次数
+  formSubmit: 0,             // 表单提交次数
+  share: 0                   // 分享相关动作
+};
+function track(type, payload){
+  if(type === 'click') stats.clicks++;
+  if(type === 'screen'){ stats.pv++; stats.screenPV[payload] = (stats.screenPV[payload]||0)+1; }
+  console.log('[track]', type, payload || '');
+}
+
+/* =========================================================
+   Toast 提示
+   ========================================================= */
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>toastEl.classList.remove('on'), 1900);
+}
+
+/* =========================================================
+   分屏：进入视口时触发动画、记录曝光与停留
+   ========================================================= */
+const deck = document.getElementById('deck');
+const screens = [...document.querySelectorAll('.screen')];
+const pager = document.getElementById('pager');
+screens.forEach((s,i)=>{
+  const b = document.createElement('button');
+  b.setAttribute('aria-label', '第' + (i+1) + '页');
+  if(i===0) b.classList.add('on');
+  b.addEventListener('click', ()=>{
+    s.scrollIntoView({behavior:'smooth'});
+    track('click','pager:'+(i+1));
+  });
+  pager.appendChild(b);
+});
+
+let currentIdx = 0;
+const enterTime = {};
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    const el = e.target;
+    const idx = el.dataset.idx;
+    if(e.isIntersecting && e.intersectionRatio > 0.55){
+      el.classList.add('in');
+      if(enterTime[idx] === undefined){
+        enterTime[idx] = performance.now();
+        track('screen', el.dataset.name);
+        if(el.dataset.name === '预约试驾') stats.formStart++;
+      }
+      currentIdx = Number(idx) - 1;
+      [...pager.children].forEach((d,i)=>d.classList.toggle('on', i === currentIdx));
+    }else if(!e.isIntersecting && enterTime[idx] !== undefined){
+      stats.screenTime[idx] = (stats.screenTime[idx]||0) + (performance.now() - enterTime[idx]);
+      delete enterTime[idx];
+    }
+  });
+},{threshold:[0, .55, 1]});
+screens.forEach(s=>io.observe(s));
+
+/* =========================================================
+   视图 2：切换车身配色（点击 + 高反馈）
+   ========================================================= */
+const carImg = document.getElementById('carImg');
+const carLabel = document.getElementById('carLabel');
+document.getElementById('swatches').addEventListener('click', e=>{
+  const btn = e.target.closest('.sw');
+  if(!btn) return;
+  [...document.querySelectorAll('.sw')].forEach(b=>b.classList.toggle('on', b===btn));
+  carLabel.textContent = btn.dataset.color;
+  // 淡出 → 换图 → 淡入，让切换有反馈感
+  carImg.style.opacity = '0';
+  carImg.style.transform = 'scale(1.03)';
+  setTimeout(()=>{
+    carImg.src = document.getElementById(btn.dataset.key).src;
+    carImg.style.opacity = '1';
+    carImg.style.transform = 'scale(1)';
+  }, 260);
+  track('click','color:' + btn.dataset.color);
+});
+
+/* =========================================================
+   视图 3：内饰横滑 + 圆点同步
+   ========================================================= */
+const gal = document.getElementById('gal');
+const galDots = [...document.getElementById('galDots').children];
+gal.addEventListener('scroll', ()=>{
+  const w = gal.scrollWidth - gal.clientWidth;
+  const p = w ? gal.scrollLeft / w : 0;
+  const idx = Math.round(p * (galDots.length - 1));
+  galDots.forEach((d,i)=>d.classList.toggle('on', i===idx));
+}, {passive:true});
+
+/* =========================================================
+   视图 4：三题测评 → 结果 → 分享卡
+   ========================================================= */
+const QUIZ = [
+  { q:'你家常年出门，一般几口人？',
+    opts:[{t:'两三个人，日常代步',v:'small'},{t:'五到六人，常带老人孩子',v:'big'},{t:'人数不定，周末最热闹',v:'mix'}] },
+  { q:'车最常跑哪类路？',
+    opts:[{t:'上下班通勤，城里堵',v:'city'},{t:'周末郊游、露营',v:'out'},{t:'长假跑高速回老家',v:'long'}] },
+  { q:'选车时你最不能妥协的是？',
+    opts:[{t:'智能驾驶，开长途别太累',v:'smart'},{t:'空间与舒适，家人坐着要稳',v:'space'},{t:'价格实在，配置别虚',v:'value'}] }
+];
+let qi = 0, answers = [];
+const qTitle = document.getElementById('qTitle');
+const qOpts = document.getElementById('qOpts');
+const qProg = document.getElementById('qProg');
+const qFill = document.getElementById('qFill');
+const qResult = document.getElementById('qResult');
+
+function renderQ(){
+  const q = QUIZ[qi];
+  qProg.textContent = (qi+1) + ' / ' + QUIZ.length;
+  qFill.style.width = ((qi)/QUIZ.length*100) + '%';
+  qTitle.style.opacity = '0';
+  qTitle.style.transform = 'translateY(6px)';
+  setTimeout(()=>{ qTitle.textContent = q.q; qTitle.style.opacity='1'; qTitle.style.transform='none'; }, 120);
+  qOpts.innerHTML = '';
+  q.opts.forEach(o=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    b.textContent = o.t;
+    b.addEventListener('click', ()=>{
+      b.classList.add('pick');
+      answers[qi] = o.v;
+      track('click','quiz:q'+(qi+1)+':'+o.v);
+      setTimeout(()=>{
+        if(qi < QUIZ.length-1){ qi++; renderQ(); }
+        else { showResult(); }
+      }, 230);
+    });
+    qOpts.appendChild(b);
+  });
+}
+
+const RESULTS = {
+  space:{ name:'华境S <em>六座</em>', desc:'六人满座不将就，二排独立座椅，长途坐着不累。', tags:['真三排大六座','独立航空座椅','423L 后备厢'] },
+  smart:{ name:'华境S <em>六座乾崑</em>', desc:'全系标配乾崑智驾，跑高速、进窄车位都不用绷着神经。', tags:['高速领航辅助','全场景泊车','鸿蒙座舱'] },
+  value:{ name:'华境S <em>九系大五座</em>', desc:'15 万级买到 5 米 2 的大车和华为全家桶，配置不将就。', tags:['14.98 万起','大五座纯平拓展','全系乾崑'] }
+};
+function pickResult(){
+  const s = { space:0, smart:0, value:0 };
+  if(answers[0]==='big') s.space += 2;
+  if(answers[0]==='mix') s.space += 1;
+  if(answers[1]==='long') s.space += 1;
+  if(answers[1]==='out') s.space += 2;
+  if(answers[1]==='city') s.smart += 1;
+  if(answers[2]==='smart') s.smart += 2;
+  if(answers[2]==='space') s.space += 2;
+  if(answers[2]==='value') s.value += 2;
+  let key = 'space';
+  if(s.smart >= s.space && s.smart >= s.value) key = 'smart';
+  if(s.value > s.smart && s.value > s.space) key = 'value';
+  return RESULTS[key];
+}
+function showResult(){
+  const r = pickResult();
+  document.getElementById('rName').innerHTML = r.name;
+  document.getElementById('rWhy').textContent = r.desc;
+  document.getElementById('rTags').innerHTML = r.tags.map(t=>'<span class="tag">'+t+'</span>').join('');
+  document.querySelector('.quiz-card').style.display = 'none';
+  qResult.style.display = 'block';
+  qResult.classList.add('in');
+  track('click','quiz:result');
+
+  // 分享卡内容
+  document.getElementById('pName').innerHTML = r.name;
+  document.getElementById('pDesc').textContent = r.desc;
+  document.getElementById('pTags').innerHTML = r.tags.map(t=>'<span class="tag gold">'+t+'</span>').join('');
+}
+function resetQuiz(){
+  qi = 0; answers = [];
+  qResult.style.display = 'none';
+  document.querySelector('.quiz-card').style.display = 'block';
+  renderQ();
+}
+document.getElementById('btnRetry').addEventListener('click', ()=>{ resetQuiz(); track('click','quiz:retry'); });
+document.getElementById('btnPoster').addEventListener('click', ()=>{
+  document.getElementById('overlay').classList.add('on');
+  stats.share++;
+  track('click','share:poster');
+});
+document.getElementById('pClose').addEventListener('click', ()=>document.getElementById('overlay').classList.remove('on'));
+document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id === 'overlay') e.currentTarget.classList.remove('on'); });
+renderQ();
+
+/* =========================================================
+   视图 5：助力进度 + 开奖 + 复制分享文案
+   ========================================================= */
+let help = 0;
+const slots = [...document.querySelectorAll('.slot')];
+const btnDraw = document.getElementById('btnDraw');
+const prizeVal = document.getElementById('prizeVal');
+const PRIZES = ['购车抵扣券 2000 元','车载香氛套装','飞利浦车载吸尘器','定制雨伞一把'];
+
+document.getElementById('btnHelp').addEventListener('click', ()=>{
+  if(help >= 3) { toast('助力已满，去预约试驾吧'); return; }
+  slots[help].classList.add('on');
+  help++;
+  track('click','assist:' + help);
+  if(help >= 3){
+    prizeVal.textContent = '已解锁 3 / 3';
+    btnDraw.disabled = false;
+    document.getElementById('ticket').style.display = 'block';
+    toast('3 位好友助力完成，礼包已解锁');
+  }else{
+    prizeVal.textContent = help + ' / 3';
+  }
+});
+
+btnDraw.addEventListener('click', ()=>{
+  btnDraw.disabled = true;
+  let i = 0;
+  const timer = setInterval(()=>{
+    prizeVal.textContent = PRIZES[i % PRIZES.length];
+    i++;
+    if(i > 12){
+      clearInterval(timer);
+      const win = PRIZES[Math.floor(Math.random()*PRIZES.length)];
+      prizeVal.textContent = win;
+      toast('开奖成功：' + win);
+      track('click','draw:' + win);
+    }
+  }, 90);
+});
+
+document.getElementById('btnCopy').addEventListener('click', ()=>{
+  const text = '【华境S】大六座智能旗舰，华为乾崑智驾 + 鸿蒙座舱，14.98 万起。点开看看你家适合哪一款。';
+  stats.share++;
+  track('click','share:copy');
+  const done = ()=>toast('文案已复制，去发给家人吧');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  }else{
+    fallbackCopy(text, done);
+  }
+});
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); cb(); }catch(e){ toast('长按页面手动复制：' + text); }
+  document.body.removeChild(ta);
+}
+
+/* =========================================================
+   视图 6：预约表单校验与提交
+   ========================================================= */
+const form = document.getElementById('form');
+const fName = document.getElementById('fName');
+const fPhone = document.getElementById('fPhone');
+const fCity = document.getElementById('fCity');
+let focusValue = '';
+document.getElementById('focusChips').addEventListener('click', e=>{
+  const b = e.target.closest('button');
+  if(!b) return;
+  const on = b.classList.contains('on');
+  [...document.querySelectorAll('#focusChips button')].forEach(x=>x.classList.remove('on'));
+  if(!on){ b.classList.add('on'); focusValue = b.dataset.v; }
+  else focusValue = '';
+  track('click','focus:' + (focusValue || 'none'));
+});
+form.addEventListener('submit', e=>{
+  e.preventDefault();
+  if(!fName.value.trim()){ toast('先填写一下称呼'); fName.focus(); return; }
+  if(!/^1[3-9]\d{9}$/.test(fPhone.value.trim())){ toast('手机号好像少了几位'); fPhone.focus(); return; }
+  if(!fCity.value){ toast('选择一个意向城市'); fCity.focus(); return; }
+  stats.formSubmit++;
+  track('click','form:submit');
+  form.style.display = 'none';
+  document.getElementById('formDone').style.display = 'block';
+  document.getElementById('formDone').classList.add('in');
+  setTimeout(()=>{
+    document.getElementById('formDone').scrollIntoView({behavior:'smooth', block:'center'});
+  }, 60);
+});
+
+/* =========================================================
+   视图 7：回到首屏 / 埋点面板
+   ========================================================= */
+document.getElementById('btnTop').addEventListener('click', ()=>{
+  deck.scrollTo({top:0, behavior:'smooth'});
+  track('click','back-to-top');
+});
+const panel = document.getElementById('panel');
+document.getElementById('btnPanel').addEventListener('click', ()=>{
+  renderStats();
+  panel.classList.add('on');
+});
+document.getElementById('panelClose').addEventListener('click', ()=>panel.classList.remove('on'));
+
+function secOf(ms){ return (ms/1000).toFixed(1) + ' s'; }
+function renderStats(){
+  const totalTime = Object.values(stats.screenTime).reduce((a,b)=>a+b,0);
+  const rows = [];
+  rows.push(['分页曝光 PV', stats.pv + ' 次']);
+  rows.push(['总停留时长', secOf(totalTime)]);
+  const names = Object.keys(stats.screenPV);
+  names.forEach(n=>{
+    const t = Object.entries(stats.screenTime)
+      .filter(([k])=>screens[Number(k)-1].dataset.name === n)
+      .reduce((a,[,v])=>a+v, 0);
+    rows.push([n + ' · 曝光', stats.screenPV[n] + ' 次']);
+    rows.push([n + ' · 停留', secOf(t)]);
+  });
+  rows.push(['按钮有效点击', stats.clicks + ' 次']);
+  rows.push(['表单曝光 → 提交', stats.formStart + ' 次 → ' + stats.formSubmit + ' 次']);
+  rows.push(['表单提交率', (stats.formStart ? Math.round(stats.formSubmit/stats.formStart*100) : 0) + ' %']);
+  rows.push(['分享动作', stats.share + ' 次']);
+  document.getElementById('statsTable').innerHTML =
+    rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+}
+
+/* 小彩蛋：首屏下划提示点击直达外观页 */
+document.querySelector('.scroll-hint').addEventListener('click', ()=>{
+  screens[1].scrollIntoView({behavior:'smooth'});
+});
+</script>
+</body>
+</html>
